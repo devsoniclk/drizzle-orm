@@ -18,6 +18,16 @@ import {
 	logSuggestionsAndReturn as mySqlLogSuggestionsAndReturn,
 } from './mysqlPushUtils';
 import { pgSuggestions } from './pgPushUtils';
+
+/**
+ * A confirmation `render` resolves with `{ status: 'aborted', data: undefined }` when the
+ * user presses Escape, and with `{ status: 'submitted', data }` when they submit. Checking
+ * only `data.index` reads an Escape as consent, so the statements run after a decline.
+ */
+export function declined(result: { status: string; data?: { index?: number } }): boolean {
+	return result.status === 'aborted' || result.data?.index === 0;
+}
+
 import {
 	filterStatements as singleStoreFilterStatements,
 	logSuggestionsAndReturn as singleStoreLogSuggestionsAndReturn,
@@ -100,7 +110,7 @@ export const mysqlPush = async (
 					const { status, data } = await render(
 						new Select(['No, abort', `Yes, I want to execute all statements`]),
 					);
-					if (data?.index === 0) {
+					if (declined({ status, data })) {
 						render(`[${chalk.red('x')}] All changes were aborted`);
 						process.exit(0);
 					}
@@ -139,7 +149,7 @@ export const mysqlPush = async (
 							.replace(/ +(?= )/g, ''),
 					]),
 				);
-				if (data?.index === 0) {
+				if (declined({ status, data })) {
 					render(`[${chalk.red('x')}] All changes were aborted`);
 					process.exit(0);
 				}
@@ -226,7 +236,7 @@ export const singlestorePush = async (
 					const { status, data } = await render(
 						new Select(['No, abort', `Yes, I want to execute all statements`]),
 					);
-					if (data?.index === 0) {
+					if (declined({ status, data })) {
 						render(`[${chalk.red('x')}] All changes were aborted`);
 						process.exit(0);
 					}
@@ -265,7 +275,7 @@ export const singlestorePush = async (
 							.replace(/ +(?= )/g, ''),
 					]),
 				);
-				if (data?.index === 0) {
+				if (declined({ status, data })) {
 					render(`[${chalk.red('x')}] All changes were aborted`);
 					process.exit(0);
 				}
@@ -344,7 +354,7 @@ export const pgPush = async (
 					const { status, data } = await render(
 						new Select(['No, abort', `Yes, I want to execute all statements`]),
 					);
-					if (data?.index === 0) {
+					if (declined({ status, data })) {
 						render(`[${chalk.red('x')}] All changes were aborted`);
 						process.exit(0);
 					}
@@ -389,7 +399,7 @@ export const pgPush = async (
 							.replace(/ +(?= )/g, ''),
 					]),
 				);
-				if (data?.index === 0) {
+				if (declined({ status, data })) {
 					render(`[${chalk.red('x')}] All changes were aborted`);
 					process.exit(0);
 				}
@@ -462,7 +472,7 @@ export const sqlitePush = async (
 				const { status, data } = await render(
 					new Select(['No, abort', `Yes, I want to execute all statements`]),
 				);
-				if (data?.index === 0) {
+				if (declined({ status, data })) {
 					render(`[${chalk.red('x')}] All changes were aborted`);
 					process.exit(0);
 				}
@@ -502,7 +512,7 @@ export const sqlitePush = async (
 						.replace(/ +(?= )/g, ''),
 				]),
 			);
-			if (data?.index === 0) {
+			if (declined({ status, data })) {
 				render(`[${chalk.red('x')}] All changes were aborted`);
 				process.exit(0);
 			}
@@ -583,7 +593,7 @@ export const libSQLPush = async (
 				const { status, data } = await render(
 					new Select(['No, abort', `Yes, I want to execute all statements`]),
 				);
-				if (data?.index === 0) {
+				if (declined({ status, data })) {
 					render(`[${chalk.red('x')}] All changes were aborted`);
 					process.exit(0);
 				}
@@ -623,7 +633,7 @@ export const libSQLPush = async (
 						.replace(/ +(?= )/g, ''),
 				]),
 			);
-			if (data?.index === 0) {
+			if (declined({ status, data })) {
 				render(`[${chalk.red('x')}] All changes were aborted`);
 				process.exit(0);
 			}
